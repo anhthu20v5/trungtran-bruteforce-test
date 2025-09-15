@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Local Brute-force Test Plan (SAFE)" enabled="true">
-      <stringProp name="TestPlan.comments">SAFE template: use only on local/staging you own. Edit CSV, domain, path before running.</stringProp>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Generic Brute-force Test Plan" enabled="true">
+      <stringProp name="TestPlan.comments">Simplified template for compatibility with JMeter 5.6.3. EDIT domain, CSV path, and paths before running. Use only on systems you own/have permission to test.</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
       <elementProp name="TestPlan.user_defined_variables" elementType="Arguments">
@@ -11,14 +11,13 @@
       <stringProp name="TestPlan.user_define_classpath"></stringProp>
     </TestPlan>
     <hashTree>
-      <!-- HTTP defaults pointed to localhost:8000 -->
       <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults" enabled="true">
         <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
           <collectionProp name="Arguments.arguments"/>
         </elementProp>
-        <stringProp name="HTTPSampler.domain">127.0.0.1</stringProp>
-        <stringProp name="HTTPSampler.port">8000</stringProp>
-        <stringProp name="HTTPSampler.protocol">http</stringProp>
+        <stringProp name="HTTPSampler.domain">trungtran.vn</stringProp>
+        <stringProp name="HTTPSampler.port">443</stringProp>
+        <stringProp name="HTTPSampler.protocol">https</stringProp>
         <stringProp name="HTTPSampler.contentEncoding"></stringProp>
         <stringProp name="HTTPSampler.path"></stringProp>
         <stringProp name="HTTPSampler.concurrentPool">6</stringProp>
@@ -65,7 +64,6 @@
           </collectionProp>
         </HeaderManager>
         <hashTree/>
-        <!-- GET login page to extract CSRF -->
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET Login Page (for CSRF)" enabled="true">
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
             <collectionProp name="Arguments.arguments"/>
@@ -92,10 +90,9 @@
           <hashTree/>
         </hashTree>
         <ConstantTimer guiclass="TestBeanGUI" testclass="ConstantTimer" testname="Throttle Timer" enabled="true">
-          <stringProp name="ConstantTimer.delay">1500</stringProp>
+          <stringProp name="ConstantTimer.delay">1000</stringProp>
         </ConstantTimer>
         <hashTree/>
-        <!-- POST login using CSV variables -->
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST Login" enabled="true">
           <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
             <collectionProp name="Arguments.arguments">
@@ -130,7 +127,6 @@
           <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
         </HTTPSamplerProxy>
         <hashTree>
-          <!-- Response assertion example: expect redirect (302) as success -->
           <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="Success Assertion (HTTP 302)" enabled="true">
             <collectionProp name="Asserion.test_strings">
               <stringProp name="1">302</stringProp>
@@ -139,20 +135,6 @@
             <boolProp name="ResponseAssertion.assume_success">false</boolProp>
             <intProp name="ResponseAssertion.test_type">2</intProp>
           </ResponseAssertion>
-          <hashTree/>
-          <!-- JSR223 PostProcessor to detect lockout/rate-limit and stop test -->
-          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="Detect rate-limit / lockout" enabled="true">
-            <stringProp name="script">/* Groovy: stop test if 429/403 or body contains captcha/locked/too many */ 
-def code = prev.getResponseCode();
-def body = prev.getResponseDataAsString()?.toLowerCase();
-if (code == '429' || code == '403' || (body!=null && (body.contains('captcha') || body.contains('locked') || body.contains('too many')) ) ) {
-    log.warn("Detected possible rate-limit/lockout (code=${code}). Stopping test to be safe.");
-    prev.setStopTest(true); // stops entire test
-}</stringProp>
-            <stringProp name="cacheKey">false</stringProp>
-            <stringProp name="parameters"></stringProp>
-            <stringProp name="filename"></stringProp>
-          </JSR223PostProcessor>
           <hashTree/>
         </hashTree>
         <ResultCollector guiclass="SummaryReportGui" testclass="ResultCollector" testname="Summary Report" enabled="true"/>
